@@ -37,3 +37,7 @@ build/
 Pods/
 DerivedData/
 .cache/
+
+# Plan-loop runtime state, never committed.
+logs/
+docs/PLAN.json
