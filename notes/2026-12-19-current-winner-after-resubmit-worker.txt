@@ -1,0 +1,12 @@
+# A corrected re-submission decides the current winner in listMatches, and the decision is recorded - current-winner-after-resubmit
+
+Task: current-winner-after-resubmit
+Started: 2026-12-19 06:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
