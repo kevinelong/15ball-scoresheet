@@ -41,3 +41,7 @@ DerivedData/
 # Plan-loop runtime state, never committed.
 logs/
 docs/PLAN.json
+
+# local build output and test fixture
+/bin/
+server/tmp-fixture/
