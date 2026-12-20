@@ -107,10 +107,8 @@ func (e *testEnv) singleElimWithCorrectedUpstream(t *testing.T) correctedBracket
 	}
 	e.reopenMatch(t, tid, up["id"].(string), "rev-open-1", "wrong player advanced")
 	e.scoreMatch(t, tid, up["id"].(string), other, wrong, "rev-res-1")
-	// Read the correction back from the result versions: listMatches' "current
-	// winner" cannot be used because two append-only rows end up with superseded_by
-	// NULL after a reopen+re-submit (see OPEN-QUESTIONS, "Which result version is the
-	// current winner after a reopen and re-submit?").
+	// Read the correction back from the result versions: the history keeps both
+	// versions (v1 superseded_by v2), which is what this test checks.
 	vers := e.resultVersions(t, tid, up["id"].(string))
 	if len(vers) != 2 || str(vers[1].(map[string]interface{})["winnerEntrantId"]) != other {
 		t.Fatalf("upstream correction not recorded: %v", vers)
@@ -289,9 +287,10 @@ func TestReviewFlagRepairPath(t *testing.T) {
 	if n := e.sseEventCount(t, cb.tid, "match.review_cleared"); n != 1 {
 		t.Errorf("match.review_cleared events: want 1, got %d", n)
 	}
-	// The played result the repair kept is still the recorded one.
-	if got := str(cleared["winnerEntrantId"]); got != cb.staleWinner {
-		t.Errorf("clearing must not touch the result: winner %q", got)
+	// Clearing must not touch the result: the repaired match reports the corrected
+	// (latest) result version as its current winner.
+	if got := str(cleared["winnerEntrantId"]); got != cb.corrected {
+		t.Errorf("clearing must not touch the result: want current winner %q, got %q", cb.corrected, got)
 	}
 	// Clearing an unflagged match is not a transition.
 	if code, r := e.doKey(t, "POST", "/api/v1/tournaments/"+cb.tid+"/matches/"+cb.finalID+"/clear-review", e.director, `{}`, "rev-clear-2"); code != http.StatusConflict {

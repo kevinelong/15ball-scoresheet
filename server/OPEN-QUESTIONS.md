@@ -12,41 +12,49 @@ Closed/superseded decisions now codified in `server/IMPLEMENTATION/`:
 - A correction that reaches an already-played match keeps the played result and flags the match for review (`matches.needs_review`); the director replays it and clears the flag explicitly.
 - Tournaments/entrants use archive semantics; audit history is never hard-deleted.
 
-## Still unresolved
+## Resolved 2026-12-20 — current winner after a reopen and re-submit (option 1)
 
 ### Which result version is "the current winner" after a reopen and re-submit?
 
-**Status:** open (raised 2026-10-14; still open as of the last turn) — found while testing
-the review-flag repair path; code left as shipped (writing
-`match_results.superseded_by` is option 2's machinery and was explicitly kept out of that
-change).
+**Status:** resolved 2026-12-20 — option 1: `SubmitResult` marks the previous current
+row `superseded_by = <new result id>` when it appends a new result version.
 
-**Evidence.** `SubmitResult` (`server/internal/api/scoring.go:53-133`) appends a new
-`match_results` row on every submission and never marks the previous one superseded,
-so after the correction path (`completed → reopened → completed`) a match holds
+**Evidence.** `SubmitResult` (`server/internal/api/scoring.go:53-133`) used to append a
+new `match_results` row on every submission without marking the previous one superseded,
+so after the correction path (`completed → reopened → completed`) a match held
 **two** rows with `superseded_by IS NULL`. `ListMatches` assumes otherwise — "there
 is exactly one such row per completed match" (`server/internal/api/matches.go:151-165`)
-— and resolves the winner by scanning those rows into a map with no `ORDER BY`, so
-`winnerEntrantId` can come back as the *superseded* winner. Reproduced: submit v1
-(winner A) → `POST …/reopen` → submit v2 (winner B); `GET …/matches` reports A, while
-`GET …/matches/{id}/history` reports both versions with B latest.
-`bracket_review_test.go` reads corrections from the version list for this reason.
+— and resolved the winner by scanning those rows into a map with no `ORDER BY`, so
+`winnerEntrantId` could come back as the *superseded* winner. Reproduced: submit v1
+(winner A) → `POST …/reopen` → submit v2 (winner B); `GET …/matches` reported A, while
+`GET …/matches/{id}/history` reported both versions with B latest.
 
-**Why it matters now.** The documented repair path ends by clearing the review flag;
+**Why it mattered.** The documented repair path ends by clearing the review flag;
 the director then reads the corrected match from `listMatches` (and the console
-renders `winnerEntrantId`), where the winner shown can be the one that was corrected
+renders `winnerEntrantId`), where the winner shown could be the one that was corrected
 away.
 
-**Options.**
+**Options considered.**
 1. Mark the previous row `superseded_by = <new result id>` when a new result is
    appended — small, and it is what the schema and the "current row" convention
-   already assume; but it writes the field option 2 (invalidate-and-replay) would
-   share.
+   already assume.
 2. Keep the rows append-only as they are and derive the current winner from
    `MAX(result_version)` per match in the read paths — no write-path change, but
    every reader of "current winner" must change with it.
 3. Leave the ambiguity (not recommended): it is silent, and already visible in the
    console after any correction.
+
+**Chosen 2026-12-20:** option 1. Inside the result-submission transaction,
+`SubmitResult` now sets `superseded_by` on every row of the match still marked current
+to the id of the row it is about to insert, then inserts the new row with
+`superseded_by` NULL. Result rows stay append-only in their recorded fields (winner,
+loser, payload, submitter), and history still returns both versions with v1 pointing at
+v2. `GET /matches` now resolves `winnerEntrantId` from the one row with
+`superseded_by IS NULL`, so after a reopen and re-submit it reports the latest winner.
+Option 2 was not taken because it touched every reader; option 3 was rejected as
+silent. Covered by `TestCurrentResultVersionWinsAfterResubmit`
+(`server/internal/api/matches_winner_test.go`); the repair-path assertion in
+`server/internal/api/bracket_review_test.go` follows the new rule.
 
 ## Resolved 2026-10-14 — reopen collision (option 3: record, don't cascade)
 
