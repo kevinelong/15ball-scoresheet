@@ -5,8 +5,32 @@ Started: 2026-12-20 00:14
 
 ## What this turn changed
 
+- server/internal/api/scoring.go: SubmitResult marks all current match_results rows
+  (superseded_by IS NULL) with the new result id before inserting the new version.
+- server/internal/api/matches.go: comment now states SubmitResult maintains the single
+  current row invariant.
+- server/internal/api/matches_winner_test.go: added TestCurrentResultVersionWinsAfterResubmit
+  (submit v1 -> reopen -> submit v2; GET /matches reports v2 winner; history keeps both
+  versions with v1 supersededBy v2).
+- server/internal/api/bracket_review_test.go: repair-path current winner assertion now
+  expects the corrected winner; stale comment fixed.
+- server/OPEN-QUESTIONS.md: recorded option 1 as resolved 2026-12-20.
+- docs/evidence/current-winner-after-resubmit.md: evidence for the gate run.
+
 ## What was measured
+
+- python tools/gate-current-winner.py -> PASS (go test ./internal/api -run
+  TestCurrentResultVersionWinsAfterResubmit and go test ./... both pass; internal/api
+  full run 11.359s).
+- node --test *.test.js -> 25 passed, 0 failed.
 
 ## Not done, and why
 
+- server/AGENTS.md and server/IMPLEMENTATION notes still describe the old ambiguity;
+  outside this row's declared files, left for a docs follow-up.
+
 ## What is now fragile
+
+- Existing databases with duplicate superseded_by IS NULL rows from earlier re-submits
+  are not backfilled; only new submissions mark the prior row. A resubmit heals that
+  match; read paths keep the old map scan.

@@ -93,10 +93,18 @@ func (api *API) SubmitResult(w http.ResponseWriter, r *http.Request) {
 		if uid := actor(r.Context()); uid != "" {
 			submitter = uid
 		}
+		resID := newID("res_")
+		// A new version is now the current result: mark every earlier current row
+		// superseded_by it, so "superseded_by IS NULL" holds for exactly one row.
+		if _, err := tx.ExecContext(r.Context(),
+			`UPDATE match_results SET superseded_by=? WHERE match_id=? AND superseded_by IS NULL`,
+			resID, mid); err != nil {
+			return http.StatusInternalServerError, errBody("server_error", "")
+		}
 		if _, err := tx.ExecContext(r.Context(),
 			`INSERT INTO match_results (id, match_id, result_version, winner_entrant_id, loser_entrant_id, payload_json, submitted_by, submitted_at)
 			 VALUES (?,?,?,?,?,?,?,?)`,
-			newID("res_"), mid, rv, body.WinnerEntrantID, body.LoserEntrantID, payload, submitter, now); err != nil {
+			resID, mid, rv, body.WinnerEntrantID, body.LoserEntrantID, payload, submitter, now); err != nil {
 			return http.StatusInternalServerError, errBody("server_error", "")
 		}
 		if _, err := tx.ExecContext(r.Context(),

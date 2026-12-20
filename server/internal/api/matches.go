@@ -169,7 +169,8 @@ func (api *API) ListMatches(w http.ResponseWriter, r *http.Request) {
 		items = append(items, m)
 	}
 	// Attach the current winner per match in one query. A match_results row is
-	// "current" when superseded_by IS NULL; there is exactly one such row per
+	// "current" when superseded_by IS NULL; SubmitResult marks the previous row
+	// superseded_by the newly appended one, so there is exactly one such row per
 	// completed match. Unfinished matches keep a nil winnerEntrantId.
 	if len(items) > 0 {
 		placeholders := make([]string, len(items))
