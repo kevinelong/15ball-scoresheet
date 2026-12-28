@@ -51,7 +51,7 @@ func geocode(ctx context.Context, address string) (lat, lng float64, ok bool) {
 	if err != nil {
 		return 0, 0, false
 	}
-	req.Header.Set("User-Agent", "fifteenball/1.0 (https://codeonline.io/15ball; kevinelong@gmail.com)")
+	req.Header.Set("User-Agent", "fifteenball/1.0 (https://codeonline.io/pool; kevinelong@gmail.com)")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return 0, 0, false

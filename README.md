@@ -183,8 +183,13 @@ clean). The review-flag and single-elimination work is covered by scenarios 31â€
   result and flags the downstream match for review (`matches.needs_review`) with an audit row
   and an SSE event; a director replays it and clears the flag. Contract:
   `server/IMPLEMENTATION/03-state-machines.md` ("Match review flag").
+- **Live URL:** `https://codeonline.io/pool/` (legacy `/15ball/` and `/kball/` redirect to
+  `/pool/`). The API is same-origin at `/pool/api/`; the frontend derives its base from
+  the current page path, so it is not tied to the domain or mount path.
+- **Chip tournament options** (venue screen + SMS assumptions):
+  [`docs/CHIP-TOURNAMENTS.md`](docs/CHIP-TOURNAMENTS.md).
 - **Deployment is manual and belongs to the maintainer.** The live service is updated by
-  pulling this repo on the server (`cd /home/kevin/15ball-scoresheet && git pull`) and
+  pulling this repo on the server (`cd /home/kevin/pool && git pull`) and
   restarting it â€” **a pushed commit is not a deployed one**. Two migrations apply
   automatically on the next service start, both additive with no backfill: 
   `0017_match_review_flag.sql` (the review flag, `DEFAULT 0`) and

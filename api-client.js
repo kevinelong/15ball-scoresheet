@@ -5,13 +5,13 @@
  * 12-frontend-integration-guide.md). Additive: this file defines a client and
  * does NOT touch existing app.js/bracket.js/tables.js.
  *
- * Model: same-origin (served under /15ball/), so no CORS. Auth is a cookie
- * session (fifteenball_session) set via the magic-link flow; every request sends
- * credentials. Mutations carry the X-CO CSRF header. Unsafe-but-repeatable calls
- * (submit result, reopen, challonge sync) carry an Idempotency-Key.
+ * Model: same-origin (served under a path such as /pool/), so no CORS. Auth is a
+ * cookie session (fifteenball_session) set via the magic-link flow; every request
+ * sends credentials. Mutations carry the X-CO CSRF header. Unsafe-but-repeatable
+ * calls (submit result, reopen, challonge sync) carry an Idempotency-Key.
  *
  * Usage (browser):
- *   const api = FB.createClient();               // base defaults to /15ball/api
+ *   const api = FB.createClient();               // base defaults to path-relative api
  *   await api.requestLink('you@club.test');      // magic link emailed
  *   const me = await api.me();                   // { userId, email, roles, pending }
  *   const { items } = await api.listTournaments();
@@ -26,7 +26,19 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const DEFAULT_BASE = '/15ball/api';
+  // Resolve the API root relative to this page so the app works under any mount
+  // path (/pool/, a preview path, a custom subdomain, etc.).
+  function defaultBase() {
+    if (typeof document !== 'undefined' && document && document.baseURI) {
+      try { return new URL('./api', document.baseURI).pathname.replace(/\/$/, ''); } catch (_) {}
+    }
+    if (typeof location !== 'undefined' && location && location.href) {
+      try { return new URL('./api', location.href).pathname.replace(/\/$/, ''); } catch (_) {}
+    }
+    return 'api';
+  }
+
+  const DEFAULT_BASE = typeof document !== 'undefined' ? defaultBase() : 'api';
 
   class FBApiError extends Error {
     constructor(message, status, code, body) {
@@ -55,7 +67,7 @@
 
   function createClient(opts) {
     opts = opts || {};
-    const base = (opts.base || DEFAULT_BASE).replace(/\/$/, '');
+    const base = (opts.base || defaultBase()).replace(/\/$/, '');
 
     // Core request. method GET is safe; anything else gets the X-CO CSRF header.
     async function request(method, path, options) {

@@ -1,7 +1,8 @@
 package auth
 
 import (
-	"context"
+ 	"context"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -29,9 +30,38 @@ func newTestAuth(t *testing.T, allowed ...string) (*Auth, *captureMailer) {
 	t.Cleanup(func() { st.Close() })
 	cfg := config.Load()
 	cfg.AllowedEmails = allowed
-	cfg.BaseURL = "https://codeonline.io/15ball"
+	cfg.BaseURL = "https://codeonline.io/pool"
 	m := &captureMailer{}
 	return New(st.DB, cfg, m), m
+}
+
+ func TestBasePathDerivedFromBaseURL(t *testing.T) {
+ 	a, _ := newTestAuth(t)
+ 	a.Cfg.BaseURL = "https://codeonline.io/pool"
+ 	if got := a.basePath(); got != "/pool/" {
+		t.Fatalf("basePath = %q, want /pool/", got)
+	}
+	if c := a.sessionCookie("x", 60); c.Path != "/pool/" {
+		t.Fatalf("cookie Path = %q, want /pool/", c.Path)
+	}
+	a.Cfg.BaseURL = "https://codeonline.io"
+	if got := a.basePath(); got != "/" {
+		t.Fatalf("origin basePath = %q, want /", got)
+	}
+}
+
+func TestVerifyLandingPageUsesRelativePaths(t *testing.T) {
+	a, _ := newTestAuth(t)
+	req := httptest.NewRequest("GET", "/api/auth/verify?s=abc&t=def", nil)
+	rec := httptest.NewRecorder()
+	a.Verify(rec, req)
+	body := rec.Body.String()
+	if strings.Contains(body, "codeonline.io") {
+		t.Fatalf("landing page should not hard-code the host: %s", body)
+	}
+	if !strings.Contains(body, "fetch('confirm-link'") || !strings.Contains(body, "window.location = '../../'") {
+		t.Fatalf("landing page should use relative confirm/redirect paths: %s", body)
+	}
 }
 
 func parseST(t *testing.T, link string) (string, string) {

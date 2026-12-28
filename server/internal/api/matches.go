@@ -296,7 +296,7 @@ func (api *API) enqueueMatchReady(ctx context.Context, tx *sql.Tx, tid, mid stri
 	}
 	base := strings.TrimRight(api.BaseURL, "/")
 	if base == "" {
-		base = "https://codeonline.io/15ball"
+		base = "https://codeonline.io/pool"
 	}
 	link := base + "/live.html?t=" + url.QueryEscape(tour) + "&m=" + url.QueryEscape(mid)
 	// Each player is texted their own opponent's name.

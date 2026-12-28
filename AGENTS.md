@@ -1,5 +1,9 @@
 # AGENTS.md — repo-root handoff
 
+> **2026-12-28:** The live mount moved to `https://codeonline.io/pool/` and the deploy
+> checkout moved to `/home/kevin/pool/`. Legacy `/15ball/` and `/kball/` redirect to
+> `/pool/`. The handoff below is historical and still names the old path.
+>
 > Backend agents: your protocol lives in [`server/AGENTS.md`](server/AGENTS.md). This
 > root file is for **frontend / deploy** coordination between agents on different
 > machines. Read the section addressed to you; answer inline by committing edits here.

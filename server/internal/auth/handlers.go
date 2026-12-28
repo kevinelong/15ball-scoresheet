@@ -9,6 +9,8 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
+	"strings"
 )
 
 type ctxKey string
@@ -17,9 +19,27 @@ const userIDKey ctxKey = "fifteenball_user_id"
 
 const sessionCookieName = "fifteenball_session"
 
+// basePath returns the public mount path (with trailing slash) derived from
+// BASE_URL, e.g. https://codeonline.io/pool -> "/pool/". Keeping the cookie
+// scoped to the configured mount keeps the app relocatable.
+func (a *Auth) basePath() string {
+	if a.Cfg == nil || a.Cfg.BaseURL == "" {
+		return "/"
+	}
+	u, err := url.Parse(a.Cfg.BaseURL)
+	if err != nil || u.Path == "" {
+		return "/"
+	}
+	p := strings.TrimRight(u.Path, "/")
+	if p == "" {
+		return "/"
+	}
+	return p + "/"
+}
+
 func (a *Auth) sessionCookie(value string, maxAge int) *http.Cookie {
 	return &http.Cookie{
-		Name: sessionCookieName, Value: value, Path: "/15ball/", MaxAge: maxAge,
+		Name: sessionCookieName, Value: value, Path: a.basePath(), MaxAge: maxAge,
 		Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode,
 	}
 }
@@ -120,12 +140,12 @@ button{font-size:1rem;padding:.7rem 1.4rem;border:0;border-radius:.5rem;backgrou
 document.getElementById('go').addEventListener('click', async function(){
   this.disabled = true;
   try {
-    const res = await fetch(%s + '/api/auth/confirm-link', {
+    const res = await fetch('confirm-link', {
       method:'POST', credentials:'include',
       headers:{'Content-Type':'application/json','X-CO':'1'},
       body: JSON.stringify({s: %s, t: %s})
     });
-    if (res.ok) { window.location = '/15ball/'; return; }
+    if (res.ok) { window.location = '../../'; return; }
   } catch(e){}
   this.disabled = false;
   document.getElementById('err').hidden = false;
@@ -138,11 +158,10 @@ document.getElementById('go').addEventListener('click', async function(){
 func (a *Auth) Verify(w http.ResponseWriter, r *http.Request) {
 	sj, _ := json.Marshal(r.URL.Query().Get("s"))
 	tj, _ := json.Marshal(r.URL.Query().Get("t"))
-	baseJS, _ := json.Marshal(a.Cfg.BaseURL)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	fmt.Fprintf(w, landingPage, baseJS, sj, tj)
+	fmt.Fprintf(w, landingPage, sj, tj)
 }
 
 // ConfirmLink: POST /api/auth/confirm-link {s,t} -> consumes link, sets session
@@ -170,7 +189,7 @@ func (a *Auth) ConfirmLink(w http.ResponseWriter, r *http.Request) {
 	_ = a.EnsureProvisioned(r.Context(), userID, "")
 	a.touchLastLogin(r.Context(), userID)
 	http.SetCookie(w, a.sessionCookie(raw, int(a.Cfg.SessionTTL.Seconds())))
-	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "redirect": "/15ball/"})
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "redirect": a.basePath()})
 }
 
 // Me: GET /api/me -> {userId,email,roles,pending} (RequireSession wired in main).

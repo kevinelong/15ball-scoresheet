@@ -40,7 +40,7 @@ func boolStr(b bool) string {
 func TestMatchReadySMS(t *testing.T) {
 	e := newTestEnv(t)
 	e.api.SMSReady = func() bool { return true }
-	e.api.BaseURL = "https://codeonline.io/15ball"
+	e.api.BaseURL = "https://codeonline.io/pool"
 	ctx := context.Background()
 
 	// Ann opts in; Bob has a phone but did NOT opt in → only Ann is texted.
@@ -95,7 +95,7 @@ func TestMatchReadySMS(t *testing.T) {
 	// The match alert names the sender, opponent and table, and carries the live link.
 	if !strings.Contains(matchBody, "Columbia Cue Club: Your match vs Bob is starting now") ||
 		!strings.Contains(matchBody, "table 7") ||
-		!strings.Contains(matchBody, "Live: https://codeonline.io/15ball/live.html?t=") ||
+		!strings.Contains(matchBody, "Live: https://codeonline.io/pool/live.html?t=") ||
 		!strings.Contains(matchBody, "&m="+mid) {
 		t.Fatalf("unexpected match alert: %q", matchBody)
 	}
@@ -106,7 +106,7 @@ func TestMatchReadySMS(t *testing.T) {
 // normal assign→start flow does not double-text.
 func TestStartMatchSMS(t *testing.T) {
 	e := newTestEnv(t)
-	e.api.BaseURL = "https://codeonline.io/15ball"
+	e.api.BaseURL = "https://codeonline.io/pool"
 	tid, mid := e.mkStartedTournamentSMS(t, "+15550000011", "+15550000012", true, true)
 
 	e.api.SMSReady = func() bool { return false }

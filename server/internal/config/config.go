@@ -14,7 +14,7 @@ import (
 type Config struct {
 	ListenAddr   string // LISTEN_ADDR, default 127.0.0.1:8093 (loopback, behind nginx)
 	DatabasePath string // DATABASE_PATH, default /var/lib/fifteenball/data.db
-	BaseURL      string // BASE_URL, public origin+path, e.g. https://codeonline.io/15ball
+	BaseURL      string // BASE_URL, public origin+path, e.g. https://codeonline.io/pool
 
 	MagicLinkTTL time.Duration // MAGIC_LINK_TTL_MINUTES, default 15m
 	SessionTTL   time.Duration // SESSION_TTL_DAYS, default 30d
@@ -119,7 +119,7 @@ func Load() *Config {
 		BootstrapAdmins:           admins,
 		ListenAddr:                getenv("LISTEN_ADDR", "127.0.0.1:8093"),
 		DatabasePath:              getenv("DATABASE_PATH", "/var/lib/fifteenball/data.db"),
-		BaseURL:                   strings.TrimRight(getenv("BASE_URL", "https://codeonline.io/15ball"), "/"),
+		BaseURL:                   strings.TrimRight(getenv("BASE_URL", "https://codeonline.io/pool"), "/"),
 		MagicLinkTTL:              time.Duration(atoi("MAGIC_LINK_TTL_MINUTES", 15)) * time.Minute,
 		SessionTTL:                time.Duration(atoi("SESSION_TTL_DAYS", 30)) * 24 * time.Hour,
 		AllowedEmails:             emails,

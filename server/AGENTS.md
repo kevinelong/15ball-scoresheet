@@ -178,7 +178,7 @@ behaviour, no deploy step.
 ## Deployment (Kevin's, not the implementing agent's)
 
 **A pushed commit is not a deployed one.** The live service picks changes up when Kevin
-pulls and restarts it: `cd /home/kevin/15ball-scoresheet && git pull` + service restart.
+pulls and restarts it: `cd /home/kevin/pool && git pull` + service restart.
 
 - Pending on the next service start, both additive with no backfill: migration
   **`0017_match_review_flag.sql`** (adds `matches.needs_review`, `DEFAULT 0` — existing rows

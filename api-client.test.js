@@ -36,8 +36,21 @@ function capture(body) {
 
 function client() { return api.createClient({ base: "https://club.test/15ball/api" }); }
 
-(async function run() {
-  await test("clearMatchReview: verb, path, key, body and CSRF header", async () => {
+ (async function run() {
+   await test("default base is relative to the current page path", async () => {
+     const prevDoc = globalThis.document;
+     globalThis.document = { baseURI: "https://club.test/pool/live.html?t=t1" };
+     try {
+       const calls = capture();
+       await api.createClient().me();
+       assert.strictEqual(calls[0].url, "/pool/api/me");
+     } finally {
+       if (prevDoc === undefined) delete globalThis.document;
+       else globalThis.document = prevDoc;
+     }
+   });
+
+   await test("clearMatchReview: verb, path, key, body and CSRF header", async () => {
     const calls = capture();
     await client().clearMatchReview("t1", "m1", "replayed with the corrected players", "key-1");
     assert.strictEqual(calls.length, 1, "one request");

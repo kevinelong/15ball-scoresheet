@@ -18,9 +18,10 @@ Audience: the frontend/overlay agent. Companion to
   vocabularies; slices 1–3 below do not depend on it and can start now.
 
 ## 1. Model / ground rules
-- **Same-origin, no CORS.** The app is served under `/15ball/`; the API is
-  `/15ball/api` (nginx proxies `/15ball/api/` → backend `/api/`). The client
-  defaults `base = /15ball/api`.
+- **Same-origin, no CORS.** The app is served under `/pool/` (legacy `/15ball/`
+  redirects there); the API is `/pool/api` (nginx proxies `/pool/api/` → backend
+  `/api/`). The client derives its base from the current page path, so it works
+  under whatever mount path serves it (e.g. `/pool/api`).
 - **Auth = cookie session** (`fifteenball_session`), set by the magic-link flow.
   Every request must send `credentials: 'include'` (the client does this).
 - **CSRF:** all mutations require the header `X-CO: 1` (client adds it to every
@@ -42,7 +43,7 @@ Audience: the frontend/overlay agent. Companion to
 ```html
 <script src="api-client.js"></script>
 <script>
-  const api = FB.createClient();                  // base defaults to /15ball/api
+  const api = FB.createClient();                  // base defaults to path-relative api
   try {
     await api.requestLink('director@club.test');  // magic link emailed
     // …after the user clicks the emailed link (see §3)…
@@ -58,7 +59,7 @@ Audience: the frontend/overlay agent. Companion to
 1. User enters email → `api.requestLink(email)` → 202 (always, to avoid account
    enumeration). Show "check your email."
 2. The email links to the backend's **scanner-safe GET landing**
-   (`/15ball/api/auth/verify?...`). That page (served by the backend) posts the
+   (`/pool/api/auth/verify?...`). That page (served by the backend) posts the
    confirm with `X-CO` and sets the session cookie — the SPA does **not** handle
    the token itself.
 3. Back in the app, call `api.me()`:
