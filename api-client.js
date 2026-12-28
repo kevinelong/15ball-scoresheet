@@ -12,7 +12,7 @@
  *
  * Usage (browser):
  *   const api = FB.createClient();               // base defaults to path-relative api
- *   await api.requestLink('you@club.test');      // magic link emailed
+ *   await api.requestLink('youremail@example.com'); // magic link emailed
  *   const me = await api.me();                   // { userId, email, roles, pending }
  *   const { items } = await api.listTournaments();
  *

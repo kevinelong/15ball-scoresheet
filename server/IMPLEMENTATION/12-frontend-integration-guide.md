@@ -45,7 +45,7 @@ Audience: the frontend/overlay agent. Companion to
 <script>
   const api = FB.createClient();                  // base defaults to path-relative api
   try {
-    await api.requestLink('director@club.test');  // magic link emailed
+    await api.requestLink('director@example.com'); // magic link emailed
     // …after the user clicks the emailed link (see §3)…
     const me = await api.me();                     // { userId, email, roles[], pending }
     const { items } = await api.listTournaments();

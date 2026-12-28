@@ -188,7 +188,7 @@
       '<div class="card"><h2>Sign in</h2>' +
       '<p class="note">Enter your email and we\'ll send a one-time sign-in link. After you tap it, come back here and press Continue.</p>' +
       (err ? '<div class="err">' + esc(err) + '</div>' : '') +
-      '<label>Email</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@club.test" />' +
+      '<label>Email</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="youremail@example.com" />' +
       '<div class="spacer"></div>' +
       '<div class="row"><button class="pri" data-action="request-link">Send sign-in link</button>' +
       '<button class="ghost" data-action="continue">Continue</button></div></div>';
@@ -632,7 +632,7 @@
         '<label><input id="eopt" type="checkbox" />Send match-ready SMS (player consented)</label>' +
         '<div class="spacer"></div><button class="pri" data-action="add-entrant">Add &amp; check in</button>' +
         '<div class="spacer"></div><label>Or paste a list — one player per line</label>' +
-        '<textarea id="ebulk" rows="4" placeholder="Jane Doe, 512, 503-369-9277, jane@x.com&#10;John Smith (487)&#10;Kim Lee"></textarea>' +
+        '<textarea id="ebulk" rows="4" placeholder="Jane Doe, 512, 503-369-9277, jane@example.com&#10;John Smith (487)&#10;Kim Lee"></textarea>' +
         '<div class="note">Commas, tabs (paste from a spreadsheet), or semicolons all work. Detects email, phone (7/10/11 digits), a 3-digit Fargo (seeds the bracket), and other numbers as an id. Blank lines, bullets/numbering, and a header row are skipped.</div>' +
         '<label><input id="ebulklf" type="checkbox" />Names are &ldquo;Last, First&rdquo;</label>' +
         '<label><input id="ebulkopt" type="checkbox" />These players consented to match-ready SMS</label>' +
